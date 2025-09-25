@@ -1,0 +1,164 @@
+import { useEffect } from "react";
+
+export default function SynthPage() {
+  useEffect(AudioInit);
+
+  return (
+    <div className="max-w-5xl mx-auto">
+      <h1>hello</h1>
+      <span>Volume: </span>
+      <input
+        type="range"
+        min={0.0}
+        max={1.0}
+        step={0.05}
+        defaultValue={0.1}
+        id="volume"
+      />
+    </div>
+  );
+}
+
+function AudioInit() {
+  let noteFrequencyMap = new Map<string, number>();
+  noteFrequencyMap.set("a", 27.5);
+  noteFrequencyMap.set("ash", 29.13524);
+  noteFrequencyMap.set("b", 30.86771);
+  noteFrequencyMap.set("c", 32.7032);
+  noteFrequencyMap.set("csh", 34.64783);
+  noteFrequencyMap.set("d", 36.7081);
+  noteFrequencyMap.set("dsh", 38.89087);
+  noteFrequencyMap.set("e", 41.20344);
+  noteFrequencyMap.set("f", 43.65353);
+  noteFrequencyMap.set("fsh", 46.2493);
+  noteFrequencyMap.set("g", 48.99943);
+  noteFrequencyMap.set("gsh", 51.91309);
+
+  let noteKeyMap = new Map<string, [string, number]>();
+  noteKeyMap.set("z", ["a", 0]);
+  noteKeyMap.set("s", ["ash", 0]);
+  noteKeyMap.set("x", ["b", 0]);
+  noteKeyMap.set("c", ["c", 0]);
+  noteKeyMap.set("f", ["csh", 0]);
+  noteKeyMap.set("v", ["d", 0]);
+  noteKeyMap.set("g", ["dsh", 0]);
+  noteKeyMap.set("b", ["e", 0]);
+  noteKeyMap.set("n", ["f", 0]);
+  noteKeyMap.set("j", ["fsh", 0]);
+  noteKeyMap.set("m", ["g", 0]);
+  noteKeyMap.set("k", ["gsh", 0]);
+  noteKeyMap.set(",", ["a", 1]);
+  noteKeyMap.set("l", ["ash", 1]);
+  noteKeyMap.set(".", ["b", 1]);
+  noteKeyMap.set("/", ["c", 1]);
+  noteKeyMap.set("1", ["csh", 1]);
+  noteKeyMap.set("q", ["d", 1]);
+  noteKeyMap.set("2", ["dsh", 1]);
+  noteKeyMap.set("w", ["e", 1]);
+  noteKeyMap.set("e", ["f", 1]);
+  noteKeyMap.set("4", ["fsh", 1]);
+  noteKeyMap.set("r", ["g", 1]);
+  noteKeyMap.set("5", ["gsh", 1]);
+  noteKeyMap.set("t", ["a", 2]);
+  noteKeyMap.set("6", ["ash", 2]);
+  noteKeyMap.set("y", ["b", 2]);
+  noteKeyMap.set("u", ["c", 2]);
+  noteKeyMap.set("8", ["csh", 2]);
+  noteKeyMap.set("i", ["d", 2]);
+  noteKeyMap.set("9", ["dsh", 2]);
+  noteKeyMap.set("o", ["e", 2]);
+  noteKeyMap.set("p", ["f", 2]);
+  noteKeyMap.set("-", ["fsh", 2]);
+  noteKeyMap.set("[", ["g", 2]);
+  noteKeyMap.set("=", ["gsh", 2]);
+  noteKeyMap.set("]", ["a", 3]);
+
+  let activeOscillatorMap = new Map<string, OscillatorNode>();
+
+  let level = 3;
+
+  const audioContext = new AudioContext();
+  let mainGainNode = audioContext.createGain();
+  mainGainNode.connect(audioContext.destination);
+
+  const volumeControl = document.getElementById("volume") as HTMLInputElement;
+  volumeControl.addEventListener("change", changeVolume);
+
+  mainGainNode.gain.value = parseFloat(volumeControl.value);
+
+  function KeyDownEvent(event: KeyboardEvent) {
+    event.preventDefault();
+    if (activeOscillatorMap.has(event.key)) return;
+
+    if (noteKeyMap.has(event.key)) {
+      let oscillator = audioContext.createOscillator();
+      oscillator.type = "triangle";
+
+      let pair = noteKeyMap.get(event.key);
+      if (pair === undefined) return;
+      let [noteKey, keyMult] = pair;
+
+      let freq = noteFrequencyMap.get(noteKey);
+      if (freq === undefined) return;
+
+      oscillator.frequency.setValueAtTime(
+        2 ** (level + keyMult) * freq,
+        audioContext.currentTime
+      );
+
+      let localGainNode = audioContext.createGain();
+      const waveArray = new Float32Array(3);
+      waveArray[0] = 0.0;
+      waveArray[1] = 1.0;
+      waveArray[2] = 0.2;
+
+      localGainNode.gain.setValueCurveAtTime(
+        waveArray,
+        audioContext.currentTime,
+        0.5
+      );
+
+      oscillator.connect(localGainNode);
+      localGainNode.connect(mainGainNode);
+      oscillator.start();
+      activeOscillatorMap.set(event.key, oscillator);
+    }
+  }
+
+  function KeyUpEvent(event: KeyboardEvent) {
+    event.preventDefault();
+
+    if (event.key === "Shift") {
+      level = Math.min(level + 1, 6);
+      return;
+    }
+
+    if (event.key === "Control") {
+      level = Math.max(level - 1, 0);
+      return;
+    }
+
+    if (activeOscillatorMap.has(event.key)) {
+      let osc = activeOscillatorMap.get(event.key);
+      if (osc === undefined) return;
+      osc.stop();
+      activeOscillatorMap.delete(event.key);
+    }
+  }
+
+  function changeVolume() {
+    mainGainNode.gain.value = parseFloat(volumeControl.value);
+  }
+
+  addEventListener("keydown", KeyDownEvent);
+
+  addEventListener("keyup", KeyUpEvent);
+
+  return () => {
+    removeEventListener("keydown", KeyDownEvent);
+    removeEventListener("keyup", KeyUpEvent);
+    activeOscillatorMap.forEach((osc: OscillatorNode) => {
+      osc.stop();
+    });
+  };
+}
