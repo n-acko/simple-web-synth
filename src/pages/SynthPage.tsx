@@ -11,7 +11,7 @@ export default function SynthPage() {
         type="range"
         min={0.0}
         max={1.0}
-        step={0.05}
+        step={0.02}
         defaultValue={0.1}
         id="volume"
       />
@@ -73,9 +73,13 @@ function AudioInit() {
   noteKeyMap.set("=", ["gsh", 2]);
   noteKeyMap.set("]", ["a", 3]);
 
-  let activeOscillatorMap = new Map<string, OscillatorNode>();
+  let activeOscillatorMap = new Map<string, [OscillatorNode, GainNode]>();
 
   let level = 3;
+  let attack = 0.01;
+  let decay = 0.5;
+  let sustain = 0.5;
+  let release = 1.0;
 
   const audioContext = new AudioContext();
   let mainGainNode = audioContext.createGain();
@@ -107,21 +111,15 @@ function AudioInit() {
       );
 
       let localGainNode = audioContext.createGain();
-      const waveArray = new Float32Array(3);
-      waveArray[0] = 0.0;
-      waveArray[1] = 1.0;
-      waveArray[2] = 0.2;
-
-      localGainNode.gain.setValueCurveAtTime(
-        waveArray,
-        audioContext.currentTime,
-        0.5
-      );
+      let now = audioContext.currentTime;
+      localGainNode.gain.setValueAtTime(0.0, now);
+      localGainNode.gain.linearRampToValueAtTime(1.0, now + attack);
+      localGainNode.gain.setTargetAtTime(sustain, now + attack, decay / 5);
 
       oscillator.connect(localGainNode);
       localGainNode.connect(mainGainNode);
       oscillator.start();
-      activeOscillatorMap.set(event.key, oscillator);
+      activeOscillatorMap.set(event.key, [oscillator, localGainNode]);
     }
   }
 
@@ -139,10 +137,20 @@ function AudioInit() {
     }
 
     if (activeOscillatorMap.has(event.key)) {
-      let osc = activeOscillatorMap.get(event.key);
-      if (osc === undefined) return;
-      osc.stop();
+      let oscGainPair = activeOscillatorMap.get(event.key);
+      if (oscGainPair === undefined) return;
+      let [osc, gain] = oscGainPair;
+      let currentGain = gain.gain.value;
+      gain.gain.cancelScheduledValues(audioContext.currentTime);
+      gain.gain.setValueAtTime(currentGain, audioContext.currentTime);
+      gain.gain.linearRampToValueAtTime(
+        0.0,
+        audioContext.currentTime + release
+      );
       activeOscillatorMap.delete(event.key);
+      setInterval(() => {
+        osc.stop();
+      }, 1000);
     }
   }
 
@@ -157,8 +165,8 @@ function AudioInit() {
   return () => {
     removeEventListener("keydown", KeyDownEvent);
     removeEventListener("keyup", KeyUpEvent);
-    activeOscillatorMap.forEach((osc: OscillatorNode) => {
-      osc.stop();
+    activeOscillatorMap.forEach((oscGainPair) => {
+      oscGainPair[0].stop();
     });
   };
 }
