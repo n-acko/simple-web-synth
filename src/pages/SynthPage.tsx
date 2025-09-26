@@ -5,16 +5,61 @@ export default function SynthPage() {
 
   return (
     <div className="max-w-5xl mx-auto">
-      <h1>hello</h1>
-      <span>Volume: </span>
-      <input
-        type="range"
-        min={0.0}
-        max={1.0}
-        step={0.02}
-        defaultValue={0.1}
-        id="volume"
-      />
+      <div>
+        <span>Volume: </span>
+        <input
+          type="range"
+          min={0.0}
+          max={1.0}
+          step={0.02}
+          defaultValue={0.1}
+          id="volume"
+        />
+      </div>
+      <div>
+        <span>Attack: </span>
+        <input
+          type="range"
+          min={0.0}
+          max={1.0}
+          step={0.01}
+          defaultValue={0.5}
+          id="attack"
+        />
+      </div>
+      <div>
+        <span>Decay: </span>
+        <input
+          type="range"
+          min={0.0}
+          max={1.0}
+          step={0.01}
+          defaultValue={0.5}
+          id="decay"
+        />
+      </div>
+      <div>
+        <span>Sustain: </span>
+        <input
+          type="range"
+          min={0.0}
+          max={1.0}
+          step={0.01}
+          defaultValue={0.5}
+          id="sustain"
+        />
+      </div>
+      <div>
+        <span>Release: </span>
+        <input
+          type="range"
+          min={0.0}
+          max={1.0}
+          step={0.01}
+          defaultValue={0.5}
+          id="release"
+        />
+      </div>
     </div>
   );
 }
@@ -76,10 +121,6 @@ function AudioInit() {
   let activeOscillatorMap = new Map<string, [OscillatorNode, GainNode]>();
 
   let level = 3;
-  let attack = 0.01;
-  let decay = 0.5;
-  let sustain = 0.5;
-  let release = 1.0;
 
   const audioContext = new AudioContext();
   let mainGainNode = audioContext.createGain();
@@ -88,7 +129,30 @@ function AudioInit() {
   const volumeControl = document.getElementById("volume") as HTMLInputElement;
   volumeControl.addEventListener("change", changeVolume);
 
-  mainGainNode.gain.value = parseFloat(volumeControl.value);
+  let attack = 0.5;
+  let decay = 0.5;
+  let sustain = 0.5;
+  let release = 0.5;
+
+  const adsrAttackControl = document.getElementById(
+    "attack"
+  ) as HTMLInputElement;
+  adsrAttackControl.addEventListener("change", changeAdsrValues);
+
+  const adsrDecayControl = document.getElementById("decay") as HTMLInputElement;
+  adsrDecayControl.addEventListener("change", changeAdsrValues);
+
+  const adsrSustainControl = document.getElementById(
+    "sustain"
+  ) as HTMLInputElement;
+  adsrSustainControl.addEventListener("change", changeAdsrValues);
+
+  const adsrReleaseControl = document.getElementById(
+    "release"
+  ) as HTMLInputElement;
+  adsrReleaseControl.addEventListener("change", changeAdsrValues);
+
+  mainGainNode.gain.value = volumeControl.valueAsNumber;
 
   function KeyDownEvent(event: KeyboardEvent) {
     event.preventDefault();
@@ -155,7 +219,14 @@ function AudioInit() {
   }
 
   function changeVolume() {
-    mainGainNode.gain.value = parseFloat(volumeControl.value);
+    mainGainNode.gain.value = volumeControl.valueAsNumber;
+  }
+
+  function changeAdsrValues() {
+    attack = adsrAttackControl.valueAsNumber;
+    decay = adsrDecayControl.valueAsNumber;
+    sustain = adsrSustainControl.valueAsNumber;
+    release = adsrReleaseControl.valueAsNumber;
   }
 
   addEventListener("keydown", KeyDownEvent);
