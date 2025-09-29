@@ -6,8 +6,8 @@ export default function SynthPage() {
 
   return (
     <div className="max-w-5xl mx-auto flex flex-row">
-      <Synth audioContext={audioContext} type="sawtooth" />
-      <Synth audioContext={audioContext} type="square" />
+      <Synth audioContext={audioContext} />
+      <Synth audioContext={audioContext} />
     </div>
   );
 }

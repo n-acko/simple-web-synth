@@ -3,16 +3,16 @@ import { useId } from "react";
 
 export default function Synth({
   audioContext,
-  type,
 }: {
   audioContext: AudioContext;
-  type: OscillatorType;
 }) {
   const volumeFieldId = useId();
   const attackFieldId = useId();
   const decayFieldId = useId();
   const sustainFieldId = useId();
   const releaseFieldId = useId();
+  const oscTypeFieldId = useId();
+  const detuneFineId = useId();
 
   useEffect(() => {
     let noteFrequencyMap = new Map<string, number>();
@@ -85,6 +85,8 @@ export default function Synth({
     let decay = 0.5;
     let sustain = 0.5;
     let release = 0.5;
+    let waveform: OscillatorType = "sine";
+    let detune = 0;
 
     const adsrAttackControl = document.getElementById(
       attackFieldId
@@ -106,6 +108,33 @@ export default function Synth({
     ) as HTMLInputElement;
     adsrReleaseControl.addEventListener("change", changeAdsrValues);
 
+    const oscWaveformSelect = document.getElementById(
+      oscTypeFieldId
+    ) as HTMLSelectElement;
+    oscWaveformSelect.addEventListener("change", () => {
+      switch (oscWaveformSelect.value) {
+        case "sine":
+          waveform = "sine";
+          break;
+        case "sawtooth":
+          waveform = "sawtooth";
+          break;
+        case "square":
+          waveform = "square";
+          break;
+        case "triangle":
+          waveform = "triangle";
+          break;
+      }
+    });
+
+    const detuneFine = document.getElementById(
+      detuneFineId
+    ) as HTMLInputElement;
+    detuneFine.addEventListener("change", () => {
+      detune = detuneFine.valueAsNumber;
+    });
+
     mainGainNode.gain.value = volumeControl.valueAsNumber;
 
     function KeyDownEvent(event: KeyboardEvent) {
@@ -114,7 +143,8 @@ export default function Synth({
 
       if (noteKeyMap.has(event.key)) {
         let oscillator = audioContext.createOscillator();
-        oscillator.type = type;
+        oscillator.type = waveform;
+        oscillator.detune.setValueAtTime(detune, audioContext.currentTime);
 
         let pair = noteKeyMap.get(event.key);
         if (pair === undefined) return;
@@ -197,7 +227,7 @@ export default function Synth({
   });
 
   return (
-    <div>
+    <div className="border size-full">
       <div>
         <label htmlFor={volumeFieldId}>Volume: </label>
         <input
@@ -251,6 +281,31 @@ export default function Synth({
           step={0.01}
           defaultValue={0.5}
           id={releaseFieldId}
+        />
+      </div>
+      <div>
+        <label htmlFor={oscTypeFieldId}>Oscillator type: </label>
+        <select
+          name="waveform"
+          id={oscTypeFieldId}
+          className="border"
+          defaultValue="sine"
+        >
+          <option value="sine">Sine</option>
+          <option value="sawtooth">Sawtooth</option>
+          <option value="square">Square</option>
+          <option value="triangle">Triangle</option>
+        </select>
+      </div>
+      <div>
+        <label htmlFor={detuneFineId}>Detune fine: </label>
+        <input
+          type="range"
+          min={-100}
+          max={100}
+          step={5}
+          defaultValue={0}
+          id={detuneFineId}
         />
       </div>
     </div>
