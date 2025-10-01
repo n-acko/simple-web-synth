@@ -226,10 +226,12 @@ export default function Synth({
     };
   });
 
+  let centerItemName: string = "flex flex-col items-center";
+
   return (
-    <div className="border size-full">
-      <div>
-        <label htmlFor={volumeFieldId}>Volume: </label>
+    <div className="border rounded-2xl p-2 bg-blue-300 flex flex-col">
+      <div className={centerItemName}>
+        <label htmlFor={volumeFieldId}>Volume</label>
         <input
           type="range"
           min={0.0}
@@ -239,8 +241,8 @@ export default function Synth({
           id={volumeFieldId}
         />
       </div>
-      <div>
-        <span>Attack: </span>
+      <div className={centerItemName}>
+        <span>Attack</span>
         <input
           type="range"
           min={0.0}
@@ -250,8 +252,8 @@ export default function Synth({
           id={attackFieldId}
         />
       </div>
-      <div>
-        <span>Decay: </span>
+      <div className={centerItemName}>
+        <span>Decay</span>
         <input
           type="range"
           min={0.0}
@@ -261,8 +263,8 @@ export default function Synth({
           id={decayFieldId}
         />
       </div>
-      <div>
-        <span>Sustain: </span>
+      <div className={centerItemName}>
+        <span>Sustain</span>
         <input
           type="range"
           min={0.0}
@@ -272,8 +274,8 @@ export default function Synth({
           id={sustainFieldId}
         />
       </div>
-      <div>
-        <span>Release: </span>
+      <div className={centerItemName}>
+        <span>Release</span>
         <input
           type="range"
           min={0.0}
@@ -283,8 +285,10 @@ export default function Synth({
           id={releaseFieldId}
         />
       </div>
-      <div>
-        <label htmlFor={oscTypeFieldId}>Oscillator type: </label>
+      <div className="flex flex-col">
+        <label htmlFor={oscTypeFieldId} className="mx-auto">
+          Oscillator type
+        </label>
         <select
           name="waveform"
           id={oscTypeFieldId}
@@ -297,8 +301,8 @@ export default function Synth({
           <option value="triangle">Triangle</option>
         </select>
       </div>
-      <div>
-        <label htmlFor={detuneFineId}>Detune fine: </label>
+      <div className={centerItemName}>
+        <label htmlFor={detuneFineId}>Detune fine</label>
         <input
           type="range"
           min={-100}
