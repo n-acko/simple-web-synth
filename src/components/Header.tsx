@@ -10,6 +10,7 @@ export default function Header() {
           <Link to="webgl">WebGL</Link>
           <Link to="about">About</Link>
           <Link to="synth">Synth</Link>
+          <Link to="testPage">TestPage</Link>
         </nav>
       </header>
       <Outlet />
