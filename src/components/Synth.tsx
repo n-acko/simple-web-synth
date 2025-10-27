@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useId } from "react";
+import RotaryKnob from "./RotaryKnob";
 
 export default function Synth({
   audioContext,
@@ -311,6 +312,9 @@ export default function Synth({
           defaultValue={0}
           id={detuneFineId}
         />
+      </div>
+      <div className="w-[100px] h-[100px]">
+        <RotaryKnob boxSize={100} name="test" />
       </div>
     </div>
   );

@@ -1,6 +1,12 @@
 import { useEffect, useId } from "react";
 
-export default function TestPage() {
+export default function RotaryKnob({
+  boxSize,
+  name,
+}: {
+  boxSize: number;
+  name: string;
+}) {
   const knobId = useId();
   const containerId = useId();
   const labelId = useId();
@@ -12,6 +18,10 @@ export default function TestPage() {
   let isMouseDown = false;
   let startX = 0;
   let position = 0;
+  let startOffset = 0;
+  let minimumValue = -120;
+  let maximumValue = 120;
+  let knobSize = boxSize / 8;
 
   const clickHandler = (event: MouseEvent) => {
     event.preventDefault();
@@ -34,20 +44,33 @@ export default function TestPage() {
     let diffX = currentX - startX;
     startX = currentX;
 
-    position = (((position + diffX) % 360) + 360) % 360;
+    //position = (((position + diffX) % 360) + 360) % 360;
+    position = (position + diffX) % 360;
+    position = Math.min(Math.max(position, minimumValue), maximumValue);
     updateRotarySlider(position);
   };
 
   const wheelHandler = (event: WheelEvent) => {
-    let diff = event.deltaY < 0 ? 10 : -10;
+    event.preventDefault();
+    let multiplier = event.ctrlKey ? 1 : 10;
+    let diff = event.deltaY < 0 ? multiplier : -multiplier;
 
-    position = (((position + diff) % 360) + 360) % 360;
+    //position = (((position + diff) % 360) + 360) % 360;
+    position = (position + diff) % 360;
+    position = Math.min(Math.max(position, minimumValue), maximumValue);
     updateRotarySlider(position);
   };
 
   const updateRotarySlider = (position: number) => {
-    let top = Math.round((Math.cos((position * Math.PI) / 180) * 90 - 90) * -1);
-    let left = Math.floor(Math.sin((position * Math.PI) / 180) * 90 + 90);
+    let offset = (boxSize - knobSize) / 2;
+
+    let finalPosition = position + startOffset;
+    let top = Math.round(
+      (Math.cos((finalPosition * Math.PI) / 180) * offset - offset) * -1
+    );
+    let left = Math.floor(
+      Math.sin((finalPosition * Math.PI) / 180) * offset + offset
+    );
 
     knob.style.top = String(top) + "px";
     knob.style.left = String(left) + "px";
@@ -78,20 +101,21 @@ export default function TestPage() {
   });
 
   return (
-    <div className="max-w-5xl mx-auto">
-      <div
-        id={containerId}
-        className="w-[200px] h-[200px] relative flex justify-center"
-      >
-        <div className="size-full bg-gray-500 rounded-full">
-          <div
-            id={knobId}
-            className="w-[20px] h-[20px] bg-blue-500 rounded-full border-black border-2 relative"
-          ></div>
-        </div>
-        <label className="absolute self-center" id={labelId}>
-          0
-        </label>
+    <div
+      id={containerId}
+      className="w-full h-full relative flex justify-center"
+    >
+      <div className="size-full bg-gray-500 rounded-full">
+        <div
+          id={knobId}
+          className="w-1/8 h-1/8 bg-blue-500 rounded-full border-black border-2 relative"
+        ></div>
+      </div>
+      <label className="absolute self-center" id={labelId}>
+        0
+      </label>
+      <div className="absolute w-full h-1/5 bottom-0 flex items-center justify-center bg-white">
+        {name}
       </div>
     </div>
   );
