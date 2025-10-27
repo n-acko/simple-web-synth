@@ -3,9 +3,13 @@ import { useEffect, useId } from "react";
 export default function RotaryKnob({
   boxSize,
   name,
+  updateValue,
+  range,
 }: {
   boxSize: number;
   name: string;
+  updateValue: (value: number) => void;
+  range: { min: number; max: number; defValue: number };
 }) {
   const knobId = useId();
   const containerId = useId();
@@ -17,10 +21,8 @@ export default function RotaryKnob({
 
   let isMouseDown = false;
   let startX = 0;
-  let position = 0;
-  let startOffset = 0;
-  let minimumValue = -120;
-  let maximumValue = 120;
+  let position = range.defValue;
+  let startOffset = range.min + range.max;
   let knobSize = boxSize / 8;
 
   const clickHandler = (event: MouseEvent) => {
@@ -44,9 +46,8 @@ export default function RotaryKnob({
     let diffX = currentX - startX;
     startX = currentX;
 
-    //position = (((position + diffX) % 360) + 360) % 360;
-    position = (position + diffX) % 360;
-    position = Math.min(Math.max(position, minimumValue), maximumValue);
+    position = position + diffX;
+    position = Math.min(Math.max(position, range.min), range.max);
     updateRotarySlider(position);
   };
 
@@ -55,9 +56,8 @@ export default function RotaryKnob({
     let multiplier = event.ctrlKey ? 1 : 10;
     let diff = event.deltaY < 0 ? multiplier : -multiplier;
 
-    //position = (((position + diff) % 360) + 360) % 360;
-    position = (position + diff) % 360;
-    position = Math.min(Math.max(position, minimumValue), maximumValue);
+    position = position + diff;
+    position = Math.min(Math.max(position, range.min), range.max);
     updateRotarySlider(position);
   };
 
@@ -65,17 +65,22 @@ export default function RotaryKnob({
     let offset = (boxSize - knobSize) / 2;
 
     let finalPosition = position + startOffset;
+    let fullRange = range.max - range.min;
     let top = Math.round(
-      (Math.cos((finalPosition * Math.PI) / 180) * offset - offset) * -1
+      (Math.cos((finalPosition * Math.PI) / ((fullRange / 4) * 3)) * offset -
+        offset) *
+        -1
     );
     let left = Math.floor(
-      Math.sin((finalPosition * Math.PI) / 180) * offset + offset
+      Math.sin((finalPosition * Math.PI) / ((fullRange / 4) * 3)) * offset +
+        offset
     );
 
     knob.style.top = String(top) + "px";
     knob.style.left = String(left) + "px";
 
     label.textContent = String(position);
+    updateValue(position);
   };
 
   useEffect(() => {
@@ -108,7 +113,7 @@ export default function RotaryKnob({
       <div className="size-full bg-gray-500 rounded-full">
         <div
           id={knobId}
-          className="w-1/8 h-1/8 bg-blue-500 rounded-full border-black border-2 relative"
+          className="w-1/8 h-1/8 bg-blue-500 rounded-full border-black border-1 relative"
         ></div>
       </div>
       <label className="absolute self-center" id={labelId}>

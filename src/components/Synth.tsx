@@ -7,13 +7,27 @@ export default function Synth({
 }: {
   audioContext: AudioContext;
 }) {
-  const volumeFieldId = useId();
+  //const volumeFieldId = useId();
   const attackFieldId = useId();
   const decayFieldId = useId();
   const sustainFieldId = useId();
   const releaseFieldId = useId();
   const oscTypeFieldId = useId();
-  const detuneFineId = useId();
+  //const detuneFineId = useId();
+
+  let mainGainNode = audioContext.createGain();
+  mainGainNode.connect(audioContext.destination);
+
+  let detune = 0;
+  function updateDetune(value: number) {
+    detune = value;
+  }
+
+  let volume = 0.2;
+  function updateVolume(value: number) {
+    volume = value / 100;
+    mainGainNode.gain.value = volume;
+  }
 
   useEffect(() => {
     let noteFrequencyMap = new Map<string, number>();
@@ -74,20 +88,17 @@ export default function Synth({
     let level = 3;
 
     //const audioContext = new AudioContext();
-    let mainGainNode = audioContext.createGain();
-    mainGainNode.connect(audioContext.destination);
 
-    const volumeControl = document.getElementById(
-      volumeFieldId
-    ) as HTMLInputElement;
-    volumeControl.addEventListener("change", changeVolume);
+    // const volumeControl = document.getElementById(
+    //   volumeFieldId
+    // ) as HTMLInputElement;
+    // volumeControl.addEventListener("change", changeVolume);
 
     let attack = 0.5;
     let decay = 0.5;
     let sustain = 0.5;
     let release = 0.5;
     let waveform: OscillatorType = "sine";
-    let detune = 0;
 
     const adsrAttackControl = document.getElementById(
       attackFieldId
@@ -129,14 +140,14 @@ export default function Synth({
       }
     });
 
-    const detuneFine = document.getElementById(
-      detuneFineId
-    ) as HTMLInputElement;
-    detuneFine.addEventListener("change", () => {
-      detune = detuneFine.valueAsNumber;
-    });
+    // const detuneFine = document.getElementById(
+    //   detuneFineId
+    // ) as HTMLInputElement;
+    // detuneFine.addEventListener("change", () => {
+    //   detune = detuneFine.valueAsNumber;
+    // });
 
-    mainGainNode.gain.value = volumeControl.valueAsNumber;
+    mainGainNode.gain.value = 0.2;
 
     function KeyDownEvent(event: KeyboardEvent) {
       event.preventDefault();
@@ -203,9 +214,9 @@ export default function Synth({
       }
     }
 
-    function changeVolume() {
-      mainGainNode.gain.value = volumeControl.valueAsNumber;
-    }
+    // function changeVolume() {
+    //   mainGainNode.gain.value = volume;
+    // }
 
     function changeAdsrValues() {
       attack = adsrAttackControl.valueAsNumber;
@@ -231,7 +242,7 @@ export default function Synth({
 
   return (
     <div className="border rounded-2xl p-2 bg-blue-300 flex flex-col">
-      <div className={centerItemName}>
+      {/* <div className={centerItemName}>
         <label htmlFor={volumeFieldId}>Volume</label>
         <input
           type="range"
@@ -240,6 +251,14 @@ export default function Synth({
           step={0.02}
           defaultValue={0.1}
           id={volumeFieldId}
+        />
+      </div> */}
+      <div className="w-[90px] h-[90px]">
+        <RotaryKnob
+          boxSize={90}
+          name="Volume"
+          range={{ min: 0, max: 100, defValue: 20 }}
+          updateValue={updateVolume}
         />
       </div>
       <div className={centerItemName}>
@@ -302,7 +321,7 @@ export default function Synth({
           <option value="triangle">Triangle</option>
         </select>
       </div>
-      <div className={centerItemName}>
+      {/* <div className={centerItemName}>
         <label htmlFor={detuneFineId}>Detune fine</label>
         <input
           type="range"
@@ -312,9 +331,14 @@ export default function Synth({
           defaultValue={0}
           id={detuneFineId}
         />
-      </div>
-      <div className="w-[100px] h-[100px]">
-        <RotaryKnob boxSize={100} name="test" />
+      </div> */}
+      <div className="w-[90px] h-[90px]">
+        <RotaryKnob
+          boxSize={90}
+          name="Detune fine"
+          updateValue={updateDetune}
+          range={{ min: -100, max: 100, defValue: 0 }}
+        />
       </div>
     </div>
   );
