@@ -1,31 +1,44 @@
-import { useState } from "react";
+import { useRef, useState, type JSX } from "react";
 import Synth from "../components/Synth";
 
 export default function SynthPage() {
-  //useEffect(AudioInit);
   const audioContext = new AudioContext();
-  const [synthList, setSynthList] = useState([
-    <Synth audioContext={audioContext} key={0} />,
-  ]);
+  const [synthArray, setSynthArray] = useState<JSX.Element[]>([]);
+  let counter = useRef(0);
 
   const handleClick = () => {
-    setSynthList(
-      synthList.concat(
-        <Synth audioContext={audioContext} key={synthList.length} />
+    let newKey = counter.current++;
+
+    setSynthArray((oldVal) =>
+      oldVal.concat(
+        <Synth
+          audioContext={audioContext}
+          uniqueKey={newKey}
+          removeSynth={removeSynth}
+          key={newKey}
+        />
       )
     );
   };
 
+  function removeSynth(key: number) {
+    setSynthArray((oldVal) =>
+      oldVal.filter((item) => item.key !== String(key))
+    );
+  }
+
   return (
-    <div className="max-w-5xl mx-auto flex flex-row">
-      <button
-        type="button"
-        className="border-1 hover:cursor-pointer"
-        onClick={handleClick}
-      >
-        Hello
-      </button>
-      {synthList}
+    <div className="mx-auto max-w-5xl">
+      <div className="w-full flex flex-row gap-2 justify-center scroll-auto overflow-auto">
+        <button
+          type="button"
+          className="relative border-1 rounded-[40%] hover:cursor-pointer w-40 h-40"
+          onClick={handleClick}
+        >
+          Add oscillator
+        </button>
+        {synthArray}
+      </div>
     </div>
   );
 }

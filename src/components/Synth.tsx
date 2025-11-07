@@ -1,19 +1,19 @@
-import { useEffect } from "react";
-import { useId } from "react";
+import { useEffect, useId } from "react";
 import RotaryKnob from "./RotaryKnob";
 
 export default function Synth({
   audioContext,
+  uniqueKey,
+  removeSynth,
 }: {
   audioContext: AudioContext;
+  uniqueKey: number;
+  removeSynth: (key: number) => void;
 }) {
-  //const volumeFieldId = useId();
-  const attackFieldId = useId();
-  const decayFieldId = useId();
-  const sustainFieldId = useId();
-  const releaseFieldId = useId();
   const oscTypeFieldId = useId();
-  //const detuneFineId = useId();
+  const removeOscButtonId = useId();
+
+  let activeOscillatorMap = new Map<string, [OscillatorNode, GainNode]>();
 
   let mainGainNode = audioContext.createGain();
   mainGainNode.connect(audioContext.destination);
@@ -21,12 +21,35 @@ export default function Synth({
   let detune = 0;
   function updateDetune(value: number) {
     detune = value;
+    activeOscillatorMap.forEach((oscGainPair) => {
+      oscGainPair[0].detune.value = detune;
+    });
   }
 
   let volume = 0.2;
   function updateVolume(value: number) {
     volume = value / 100;
     mainGainNode.gain.value = volume;
+  }
+
+  let attack = 0.5;
+  function updateAttack(value: number) {
+    attack = value / 100;
+  }
+
+  let decay = 0.5;
+  function updateDecay(value: number) {
+    decay = value / 100;
+  }
+
+  let sustain = 0.5;
+  function updateSustain(value: number) {
+    sustain = value / 100;
+  }
+
+  let release = 0.5;
+  function updateRelease(value: number) {
+    release = value / 100;
   }
 
   useEffect(() => {
@@ -83,42 +106,9 @@ export default function Synth({
     noteKeyMap.set("=", ["gsh", 2]);
     noteKeyMap.set("]", ["a", 3]);
 
-    let activeOscillatorMap = new Map<string, [OscillatorNode, GainNode]>();
-
     let level = 3;
 
-    //const audioContext = new AudioContext();
-
-    // const volumeControl = document.getElementById(
-    //   volumeFieldId
-    // ) as HTMLInputElement;
-    // volumeControl.addEventListener("change", changeVolume);
-
-    let attack = 0.5;
-    let decay = 0.5;
-    let sustain = 0.5;
-    let release = 0.5;
     let waveform: OscillatorType = "sine";
-
-    const adsrAttackControl = document.getElementById(
-      attackFieldId
-    ) as HTMLInputElement;
-    adsrAttackControl.addEventListener("change", changeAdsrValues);
-
-    const adsrDecayControl = document.getElementById(
-      decayFieldId
-    ) as HTMLInputElement;
-    adsrDecayControl.addEventListener("change", changeAdsrValues);
-
-    const adsrSustainControl = document.getElementById(
-      sustainFieldId
-    ) as HTMLInputElement;
-    adsrSustainControl.addEventListener("change", changeAdsrValues);
-
-    const adsrReleaseControl = document.getElementById(
-      releaseFieldId
-    ) as HTMLInputElement;
-    adsrReleaseControl.addEventListener("change", changeAdsrValues);
 
     const oscWaveformSelect = document.getElementById(
       oscTypeFieldId
@@ -140,14 +130,7 @@ export default function Synth({
       }
     });
 
-    // const detuneFine = document.getElementById(
-    //   detuneFineId
-    // ) as HTMLInputElement;
-    // detuneFine.addEventListener("change", () => {
-    //   detune = detuneFine.valueAsNumber;
-    // });
-
-    mainGainNode.gain.value = 0.2;
+    mainGainNode.gain.value = volume;
 
     function KeyDownEvent(event: KeyboardEvent) {
       event.preventDefault();
@@ -207,22 +190,9 @@ export default function Synth({
           0.0,
           audioContext.currentTime + release
         );
+        osc.stop(audioContext.currentTime + release);
         activeOscillatorMap.delete(event.key);
-        setInterval(() => {
-          osc.stop();
-        }, release * 1000);
       }
-    }
-
-    // function changeVolume() {
-    //   mainGainNode.gain.value = volume;
-    // }
-
-    function changeAdsrValues() {
-      attack = adsrAttackControl.valueAsNumber;
-      decay = adsrDecayControl.valueAsNumber;
-      sustain = adsrSustainControl.valueAsNumber;
-      release = adsrReleaseControl.valueAsNumber;
     }
 
     addEventListener("keydown", KeyDownEvent);
@@ -238,74 +208,41 @@ export default function Synth({
     };
   });
 
-  let centerItemName: string = "flex flex-col items-center";
-
   return (
-    <div className="border rounded-2xl p-2 bg-blue-300 flex flex-col">
-      {/* <div className={centerItemName}>
-        <label htmlFor={volumeFieldId}>Volume</label>
-        <input
-          type="range"
-          min={0.0}
-          max={1.0}
-          step={0.02}
-          defaultValue={0.1}
-          id={volumeFieldId}
-        />
-      </div> */}
+    <div className="min-w-50 border rounded-2xl p-2 bg-blue-300 grid grid-cols-2 gap-4">
       <div className="w-[90px] h-[90px]">
         <RotaryKnob
           boxSize={90}
-          name="Volume"
-          range={{ min: 0, max: 100, defValue: 20 }}
-          updateValue={updateVolume}
+          name="attack"
+          range={{ min: 0, max: 100, defValue: 50 }}
+          updateValue={updateAttack}
         />
       </div>
-      <div className={centerItemName}>
-        <span>Attack</span>
-        <input
-          type="range"
-          min={0.0}
-          max={1.0}
-          step={0.01}
-          defaultValue={0.5}
-          id={attackFieldId}
+      <div className="w-[90px] h-[90px]">
+        <RotaryKnob
+          boxSize={90}
+          name="decay"
+          range={{ min: 0, max: 100, defValue: 50 }}
+          updateValue={updateDecay}
         />
       </div>
-      <div className={centerItemName}>
-        <span>Decay</span>
-        <input
-          type="range"
-          min={0.0}
-          max={1.0}
-          step={0.01}
-          defaultValue={0.5}
-          id={decayFieldId}
+      <div className="w-[90px] h-[90px]">
+        <RotaryKnob
+          boxSize={90}
+          name="sustain"
+          range={{ min: 0, max: 100, defValue: 50 }}
+          updateValue={updateSustain}
         />
       </div>
-      <div className={centerItemName}>
-        <span>Sustain</span>
-        <input
-          type="range"
-          min={0.0}
-          max={1.0}
-          step={0.01}
-          defaultValue={0.5}
-          id={sustainFieldId}
+      <div className="w-[90px] h-[90px]">
+        <RotaryKnob
+          boxSize={90}
+          name="release"
+          range={{ min: 0, max: 100, defValue: 50 }}
+          updateValue={updateRelease}
         />
       </div>
-      <div className={centerItemName}>
-        <span>Release</span>
-        <input
-          type="range"
-          min={0.0}
-          max={1.0}
-          step={0.01}
-          defaultValue={0.5}
-          id={releaseFieldId}
-        />
-      </div>
-      <div className="flex flex-col">
+      <div className="flex flex-col col-span-2">
         <label htmlFor={oscTypeFieldId} className="mx-auto">
           Oscillator type
         </label>
@@ -321,17 +258,14 @@ export default function Synth({
           <option value="triangle">Triangle</option>
         </select>
       </div>
-      {/* <div className={centerItemName}>
-        <label htmlFor={detuneFineId}>Detune fine</label>
-        <input
-          type="range"
-          min={-100}
-          max={100}
-          step={5}
-          defaultValue={0}
-          id={detuneFineId}
+      <div className="w-[90px] h-[90px]">
+        <RotaryKnob
+          boxSize={90}
+          name="Volume"
+          range={{ min: 0, max: 100, defValue: 20 }}
+          updateValue={updateVolume}
         />
-      </div> */}
+      </div>
       <div className="w-[90px] h-[90px]">
         <RotaryKnob
           boxSize={90}
@@ -340,6 +274,15 @@ export default function Synth({
           range={{ min: -100, max: 100, defValue: 0 }}
         />
       </div>
+      <button
+        className="col-span-2 border-2 rounded-full"
+        id={removeOscButtonId}
+        onClick={() => {
+          removeSynth(uniqueKey);
+        }}
+      >
+        Remove
+      </button>
     </div>
   );
 }
