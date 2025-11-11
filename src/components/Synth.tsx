@@ -169,12 +169,12 @@ export default function Synth({
     function KeyUpEvent(event: KeyboardEvent) {
       event.preventDefault();
 
-      if (event.key === "Shift") {
+      if (event.key === "Tab") {
         level = Math.min(level + 1, 6);
         return;
       }
 
-      if (event.key === "Control") {
+      if (event.key === "Shift") {
         level = Math.max(level - 1, 0);
         return;
       }
