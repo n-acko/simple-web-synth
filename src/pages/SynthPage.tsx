@@ -28,11 +28,11 @@ export default function SynthPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="mx-auto max-w-5xl p-4">
       <div className="w-full flex flex-row gap-2 justify-center scroll-auto overflow-auto">
         <button
           type="button"
-          className="relative border-1 rounded-[40%] hover:cursor-pointer w-40 h-40"
+          className="w-[220px] h-[440px] border-2 text-2xl border-dashed rounded-4xl hover:cursor-pointer"
           onClick={handleClick}
         >
           Add oscillator

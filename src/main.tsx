@@ -4,10 +4,12 @@ import "./index.css";
 
 import Header from "./components/Header";
 import SynthPage from "./pages/SynthPage";
+import Footer from "./components/Footer";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <Header />
     <SynthPage />
+    <Footer />
   </StrictMode>
 );
