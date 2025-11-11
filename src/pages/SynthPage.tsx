@@ -28,7 +28,7 @@ export default function SynthPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl p-4">
+    <div className="mx-auto p-4">
       <div className="w-full flex flex-row gap-2 justify-center scroll-auto overflow-auto">
         <button
           type="button"
