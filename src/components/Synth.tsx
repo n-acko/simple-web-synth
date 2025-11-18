@@ -209,7 +209,7 @@ export default function Synth({
   });
 
   return (
-    <div className="w-[220px] h-[440px] border rounded-2xl p-2 bg-blue-300 grid grid-cols-2 gap-4">
+    <div className="w-[220px] h-[440px] min-w-[220px] min-h-[440px] border rounded-2xl p-2 bg-blue-300 grid grid-cols-2 gap-4">
       <div className="w-[90px] h-[90px]">
         <RotaryKnob
           boxSize={90}
@@ -275,7 +275,7 @@ export default function Synth({
         />
       </div>
       <button
-        className="col-span-2 border-2 rounded-full"
+        className="col-span-2 border-2 rounded-full hover:cursor-pointer"
         id={removeOscButtonId}
         onClick={() => {
           removeSynth(uniqueKey);
